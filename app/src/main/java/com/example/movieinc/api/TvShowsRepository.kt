@@ -1,11 +1,13 @@
 package com.example.movieinc.api
 
+import com.example.movieinc.BuildConfig
+
 class TvShowsRepository {
     private val apiService = RetrofitInstance.tmdbApi
 
     suspend fun fetchPopularTvShows(): Result<List<TvShow?>> {
         return try {
-            val response = apiService.getPopularTvShows(apiKey = Constants.apiKey)
+            val response = apiService.getPopularTvShows(apiKey = BuildConfig.API_KEY)
             Result.success(response.body()?.results ?: emptyList())
         } catch (e: Exception) {
             Result.failure(e)
@@ -14,7 +16,7 @@ class TvShowsRepository {
 
     suspend fun fetchTopRatedTvShows(): Result<List<TvShow?>> {
         return try {
-            val response = apiService.getTopRatedTvShows(apiKey = Constants.apiKey)
+            val response = apiService.getTopRatedTvShows(apiKey = BuildConfig.API_KEY)
             Result.success(response.body()?.results ?: emptyList())
         } catch (e: Exception) {
             Result.failure(e)
@@ -23,7 +25,7 @@ class TvShowsRepository {
 
     suspend fun fetchOnAirTvShows(): Result<List<TvShow?>> {
         return try {
-            val response = apiService.getOnAirTvShows(apiKey = Constants.apiKey)
+            val response = apiService.getOnAirTvShows(apiKey = BuildConfig.API_KEY)
             Result.success(response.body()?.results ?: emptyList())
         } catch (e: Exception) {
             Result.failure(e)
@@ -32,7 +34,7 @@ class TvShowsRepository {
 
     suspend fun fetchTvShowDetails(seriesId: Int): Result<TvShowDetailsResponse?> {
         return try {
-            val response = apiService.getTvShowDetails( seriesId = seriesId, apiKey = Constants.apiKey)
+            val response = apiService.getTvShowDetails( seriesId = seriesId, apiKey = BuildConfig.API_KEY)
             Result.success(response.body())
         } catch (e: Exception) {
             Result.failure(e)
@@ -42,7 +44,7 @@ class TvShowsRepository {
     suspend fun fetchTvShowCredits(seriesId: Int): Result<List<Cast?>> {
         return try {
             val response =
-                apiService.getTvShowCredits(seriesId = seriesId, apiKey = Constants.apiKey)
+                apiService.getTvShowCredits(seriesId = seriesId, apiKey = BuildConfig.API_KEY)
             Result.success(response.body()?.cast ?: emptyList())
         } catch (e: Exception) {
             Result.failure(e)

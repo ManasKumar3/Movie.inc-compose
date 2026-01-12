@@ -23,6 +23,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.movieinc.api.TmdbViewModel
+import androidx.compose.ui.viewinterop.AndroidView
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+
 
 @Composable
 fun HomePage(modifier: Modifier = Modifier, viewModel: TmdbViewModel, onItemClick: (type: String, id: Int) -> Unit, onSearchClicked: () -> Unit) {
@@ -58,6 +63,19 @@ fun HomePage(modifier: Modifier = Modifier, viewModel: TmdbViewModel, onItemClic
             HomePageTopBar(onSearchClicked = { onSearchClicked() })
         },
         bottomBar = {
+
+            AndroidView(
+                modifier = Modifier.fillMaxWidth(),
+                factory = { context ->
+                    AdView(context).apply {
+                        setAdSize(AdSize.BANNER)
+                        // Use this test ID for now. Replace with your real ID later.
+                        adUnitId = "ca-app-pub-3940256099942544/6300978111"
+                        loadAd(AdRequest.Builder().build())
+                    }
+                }
+            )
+
             HorizontalDivider(
                 modifier = Modifier.fillMaxWidth(),
                 thickness = 1.dp,

@@ -68,13 +68,8 @@ fun Carousel(title: String, rowItems: List<Any?>, onItemClick: (type: String, id
                 modifier = Modifier
                     .width(200.dp),
                 imageModifier = Modifier
-//                    .border(
-//                        width = 2.dp,
-//                        color = Color.White,
-//                        shape = RoundedCornerShape(8.dp)
-//                    )
                     .width(200.dp)
-                    .clip(RoundedCornerShape(8.dp)),
+                    .clip(RoundedCornerShape(16.dp)),
                 url = url,
                 name = name,
                 year = year,

@@ -1,6 +1,7 @@
 package com.example.movieinc.api
 
 
+import com.example.movieinc.BuildConfig
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Path
@@ -70,7 +71,7 @@ interface TmdbApiService {
     @GET("search/multi")
     suspend fun searchMulti(
         @Query("query") query: String,
-        @Query("api_key") apiKey: String = Constants.apiKey,
+        @Query("api_key") apiKey: String = BuildConfig.API_KEY,
     ): Response<MultiSearchResponse>
 
 }

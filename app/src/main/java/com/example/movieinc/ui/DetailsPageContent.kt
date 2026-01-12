@@ -79,7 +79,7 @@ fun DetailsPageContent(modifier: Modifier = Modifier, posterPath: String?, title
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "IMDB Rating: ${String.format("%.1f", imdbRating)}",
+            text = "Global Rating: ${String.format("%.1f", imdbRating)}",
             fontSize = 16.sp,
             color = Color.LightGray,
             textAlign = TextAlign.Start
