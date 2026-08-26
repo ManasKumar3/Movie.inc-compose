@@ -28,7 +28,7 @@ import com.example.movieinc.api.Constants
 import com.example.movieinc.utils.formatReleaseDate
 
 @Composable
-fun DetailsPageContent(modifier: Modifier = Modifier, posterPath: String?, title: String?, releaseDate: String?, imdbRating: Double?, genres: String?, tagLine: String?, summary: String?, castList: List<Cast?>) {
+fun DetailsPageContent(modifier: Modifier = Modifier, posterPath: String?, title: String?, releaseDate: String?, imdbRating: Double?, genres: String?, tagLine: String?, summary: String?, castList: List<Cast?>, onItemClicked: (type: String, id: Int) -> Unit) {
     Column(
         modifier = modifier
     ) {
@@ -128,7 +128,7 @@ fun DetailsPageContent(modifier: Modifier = Modifier, posterPath: String?, title
                         .fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(items = castList) {
+                items(items = castList) { item ->
                     ItemCard(
                         modifier = Modifier
                             .width(150.dp),
@@ -140,16 +140,18 @@ fun DetailsPageContent(modifier: Modifier = Modifier, posterPath: String?, title
                             )
                             .width(150.dp)
                             .clip(RoundedCornerShape(8.dp)),
-                        url = it?.profile_path,
-                        name = it?.name,
+                        url = item?.profile_path,
+                        name = item?.name,
                         year = null,
-                        character = it?.character
-                    ) {
-
-                    }
+                        character = item?.character,
+                        onClick =  {
+                            item?.id?.let { id ->
+                                onItemClicked("person", id)
+                            }
+                        }
+                    )
                 }
             }
         }
     }
-
 }

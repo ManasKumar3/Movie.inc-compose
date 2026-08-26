@@ -13,6 +13,22 @@ class TmdbViewModel : ViewModel() {
 
     private val searchRepository = SearchRepository()
 
+    private val personRepository = PersonRepository()
+
+    private val homeRepository = HomeRepository()
+
+    private val _trending = MutableStateFlow<List<SearchResult?>>(emptyList())
+    val trending: StateFlow<List<SearchResult?>> = _trending
+
+    private val _trendingMovies = MutableStateFlow<List<Movie?>>(emptyList())
+    val trendingMovies: StateFlow<List<Movie?>> = _trendingMovies
+
+    private val _trendingTvShows = MutableStateFlow<List<TvShow?>>(emptyList())
+    val trendingTvShows: StateFlow<List<TvShow?>> = _trendingTvShows
+
+    private val _trendingPeople = MutableStateFlow<List<Person?>>(emptyList())
+    val trendingPeople: StateFlow<List<Person?>> = _trendingPeople
+
 
     private val _popularTvShows = MutableStateFlow<List<TvShow?>>(emptyList())
     val popularTvShows: StateFlow<List<TvShow?>> = _popularTvShows
@@ -38,6 +54,16 @@ class TmdbViewModel : ViewModel() {
     private val _tvDetails = MutableStateFlow<TvShowDetailsResponse?>(null)
     val tvDetailsState: StateFlow<TvShowDetailsResponse?> = _tvDetails
 
+    private val _personDetails = MutableStateFlow<PersonDetailsResponse?>(null)
+    val personDetailsState: StateFlow<PersonDetailsResponse?> = _personDetails
+
+    private val _personCredits = MutableStateFlow<List<CastCombined?>>(emptyList())
+    val personCreditsState: StateFlow<List<CastCombined?>> = _personCredits
+
+    private val _personImages = MutableStateFlow<List<Profile?>>(emptyList())
+    val personImagesState: StateFlow<List<Profile?>> = _personImages
+
+
     private val _movieCredits = MutableStateFlow<List<Cast?>>(emptyList())
     val movieCreditsState: StateFlow<List<Cast?>> = _movieCredits
 
@@ -46,7 +72,6 @@ class TmdbViewModel : ViewModel() {
 
     private val _multiSearchResult = MutableStateFlow<List<SearchResult?>>(emptyList())
     val multiSearchResult: StateFlow<List<SearchResult?>> = _multiSearchResult
-
 
 
     fun fetchPopularMovies() {
@@ -148,6 +173,48 @@ class TmdbViewModel : ViewModel() {
         }
     }
 
+    fun fetchPersonDetails(personId: Int) {
+        _personDetails.value = null
+        viewModelScope.launch {
+            val result = personRepository.getPersonDetails(personId)
+            result.onSuccess {
+                Log.i("API Call Person Details - ", "Success")
+                Log.i("API Call Person Details Data - ", result.toString())
+                _personDetails.value = it
+                }.onFailure {
+                Log.i("API Call Person Details - ", "Failure")
+            }
+        }
+    }
+
+    fun fetchPersonCredits(personId: Int) {
+        _personCredits.value = emptyList()
+        viewModelScope.launch {
+            val result = personRepository.getPersonCredits(personId)
+            result.onSuccess {
+                Log.i("API Call Person Credits - ", "Success")
+                Log.i("API Call Person Credits Data - ", result.toString())
+                _personCredits.value = it
+            }.onFailure {
+                Log.i("API Call Person Credits - ", "Failure")
+            }
+        }
+    }
+
+    fun fetchPersonImages(personId: Int) {
+        _personImages.value = emptyList()
+        viewModelScope.launch {
+            val result = personRepository.getPersonImages(personId)
+            result.onSuccess {
+                Log.i("API Call Person Images - ", "Success")
+                Log.i("API Call Person Images Data - ", result.toString())
+                _personImages.value = it
+            }.onFailure {
+                Log.i("API Call Person Images - ", "Failure")
+            }
+        }
+    }
+
     fun fetchTvShowDetails(seriesId: Int) {
         _tvDetails.value = null
         viewModelScope.launch {
@@ -186,7 +253,7 @@ class TmdbViewModel : ViewModel() {
                 _tvCredits.value = it
             }.onFailure {
                 Log.i("API Call Tv Show Credits - ", "Failure")
-                }
+            }
         }
     }
 
@@ -203,6 +270,62 @@ class TmdbViewModel : ViewModel() {
                 _multiSearchResult.value = it
             }.onFailure {
                 Log.i("API Call Multi Search Results - ", "Failure")
+            }
+        }
+    }
+
+    fun getTrending() {
+        _trending.value = emptyList()
+        viewModelScope.launch {
+            val result = homeRepository.getTrending()
+            result.onSuccess {
+                Log.i("API Call Trending - ", "Success")
+                Log.i("API Call Trending Data - ", result.toString())
+                _trending.value = it
+            }.onFailure {
+                Log.i("API Call Trending - ", "Failure")
+            }
+        }
+    }
+
+    fun getTrendingMovies() {
+        _trendingMovies.value = emptyList()
+        viewModelScope.launch {
+            val result = homeRepository.getTrendingMovie()
+            result.onSuccess {
+                Log.i("API Call Trending Movies - ", "Success")
+                Log.i("API Call Trending Movies Data - ", result.toString())
+                _trendingMovies.value = it
+            }.onFailure {
+                Log.i("API Call Trending Movies - ", "Failure")
+            }
+        }
+    }
+
+    fun getTrendingTvShows() {
+        _trendingTvShows.value = emptyList()
+        viewModelScope.launch {
+            val result = homeRepository.getTrendingTvShows()
+            result.onSuccess {
+                Log.i("API Call Trending Tv Shows - ", "Success")
+                Log.i("API Call Trending Tv Shows Data - ", result.toString())
+                _trendingTvShows.value = it
+            }.onFailure {
+                Log.i("API Call Trending Tv Shows - ", "Failure")
+            }
+        }
+    }
+
+    fun getTrendingPeople() {
+        _trendingPeople.value = emptyList()
+        viewModelScope.launch {
+            val result = homeRepository.getTrendingPeople()
+            result.onSuccess {
+                Log.i("API Call Trending People - ", "Success")
+                Log.i("API Call Trending People Data - ", result.toString())
+                _trendingPeople.value = it
+            }.onFailure {
+                Log.i("API Call Trending People - ", "Failure")
             }
         }
     }

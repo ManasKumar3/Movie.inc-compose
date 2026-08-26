@@ -31,12 +31,18 @@ fun HomePage(modifier: Modifier = Modifier, viewModel: TmdbViewModel, onItemClic
     LaunchedEffect(currentSelectedItem) {
         when (currentSelectedItem) {
             0 -> {
+                viewModel.getTrending()
+                viewModel.getTrendingMovies()
+                viewModel.getTrendingTvShows()
+                viewModel.getTrendingPeople()
+            }
+            1 -> {
                 viewModel.fetchPopularMovies()
                 viewModel.fetchTopRatedMovies()
                 viewModel.fetchUpcomingMovies()
             }
 
-            1 -> {
+            2 -> {
                 viewModel.fetchPopularTvShows()
                 viewModel.fetchTopRatedTvShows()
                 viewModel.fetchOnAirTvShows()
@@ -44,6 +50,11 @@ fun HomePage(modifier: Modifier = Modifier, viewModel: TmdbViewModel, onItemClic
         }
 
     }
+
+    val trending by viewModel.trending.collectAsState()
+    val trendingMovies by viewModel.trendingMovies.collectAsState()
+    val trendingTvShows by viewModel.trendingTvShows.collectAsState()
+    val trendingPeople by viewModel.trendingPeople.collectAsState()
     val popularMovies by viewModel.popularMovies.collectAsState()
     val topRatedMovies by viewModel.topRatedMovies.collectAsState()
     val upcomingMovies by viewModel.upcomingMovies.collectAsState()
@@ -64,7 +75,7 @@ fun HomePage(modifier: Modifier = Modifier, viewModel: TmdbViewModel, onItemClic
                 color = Color.White
             )
             HomePageBottomBar(
-                contentList = listOf("Movies", "TV Shows"),
+                contentList = listOf( "Home", "Movies", "TV Shows"),
                 currentItem = currentSelectedItem,
                 onClick = {
                     currentSelectedItem = it
@@ -73,8 +84,8 @@ fun HomePage(modifier: Modifier = Modifier, viewModel: TmdbViewModel, onItemClic
         },
         containerColor = Color.Black
     ) { innerPadding ->
-        val isMoviesLoading = (currentSelectedItem == 0 && (popularMovies.isEmpty() && topRatedMovies.isEmpty() && upcomingMovies.isEmpty()))
-        val isTvShowsLoading = (currentSelectedItem == 1 && (popularTvShows.isEmpty() && topRatedTvShows.isEmpty() && onAirTvShows.isEmpty()))
+        val isMoviesLoading = (currentSelectedItem == 1 && (popularMovies.isEmpty() && topRatedMovies.isEmpty() && upcomingMovies.isEmpty()))
+        val isTvShowsLoading = (currentSelectedItem == 2 && (popularTvShows.isEmpty() && topRatedTvShows.isEmpty() && onAirTvShows.isEmpty()))
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -95,12 +106,18 @@ fun HomePage(modifier: Modifier = Modifier, viewModel: TmdbViewModel, onItemClic
                     horizontalAlignment = Alignment.Start,
                     verticalArrangement = Arrangement.Top
                 ) {
-                    if (currentSelectedItem == 0) {
+                    if(currentSelectedItem == 0) {
+                        Carousel(title = "What's Trending", rowItems = trending, onItemClick = onItemClick)
+                        Carousel(title = "Trending Movies", rowItems = trendingMovies, onItemClick = onItemClick)
+                        Carousel(title = "Trending TV Shows", rowItems = trendingTvShows, onItemClick = onItemClick)
+                        Carousel(title = "Trending People", rowItems = trendingPeople.sortedByDescending { it?.popularity }, onItemClick = onItemClick)
+                    }
+                    if (currentSelectedItem == 1) {
                         Carousel(title = "Popular", rowItems = popularMovies, onItemClick = onItemClick)
                         Carousel(title = "Top Rated", rowItems = topRatedMovies, onItemClick = onItemClick)
                         Carousel(title = "Upcoming", rowItems = upcomingMovies, onItemClick = onItemClick)
                     }
-                    if (currentSelectedItem == 1) {
+                    if (currentSelectedItem == 2) {
                         Carousel(title = "Popular", rowItems = popularTvShows, onItemClick = onItemClick)
                         Carousel(title = "Top Rated", rowItems = topRatedTvShows, onItemClick = onItemClick)
                         Carousel(title = "On The Air", rowItems = onAirTvShows, onItemClick = onItemClick)

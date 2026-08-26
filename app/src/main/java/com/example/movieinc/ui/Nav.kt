@@ -1,13 +1,7 @@
 package com.example.movieinc.ui
 
 import android.util.Log
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -52,7 +46,10 @@ fun Nav(navController: NavHostController, viewModel: TmdbViewModel) {
                     viewModel = viewModel,
                     contentId = id,
                     contentType = type,
-                    onUpClick = { navController.popBackStack() } // For a back button
+                    onUpClick = { navController.popBackStack() }, // For a back button
+                    onItemClicked = { type, id ->
+                        navController.navigate(Routes.details(type, id))
+                    }
                 )
             } else {
                 Log.e("Nav_DetailsRoute", "Failed to parse arguments. ID or Type is null.")

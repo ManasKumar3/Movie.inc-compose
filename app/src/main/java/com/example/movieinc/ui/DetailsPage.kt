@@ -27,7 +27,7 @@ import androidx.compose.ui.Alignment
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DetailsPage(viewModel: TmdbViewModel, contentId: Int, contentType: String, onUpClick: () -> Unit) {
+fun DetailsPage(viewModel: TmdbViewModel, contentId: Int, contentType: String, onUpClick: () -> Unit, onItemClicked: (type: String, id: Int) -> Unit) {
     val scrollState = rememberScrollState()
     LaunchedEffect(contentId) {
         if(contentType == "movie") {
@@ -36,6 +36,10 @@ fun DetailsPage(viewModel: TmdbViewModel, contentId: Int, contentType: String, o
         } else if(contentType == "tv"){
             viewModel.fetchTvShowDetails(seriesId = contentId)
             viewModel.fetchTvShowCredits(seriesId = contentId)
+        } else if(contentType == "person"){
+            viewModel.fetchPersonDetails(personId = contentId)
+            viewModel.fetchPersonCredits(personId = contentId)
+            viewModel.fetchPersonImages(personId = contentId)
         }
     }
     val movieDetails by viewModel.movieDetailsState.collectAsState()
@@ -43,6 +47,10 @@ fun DetailsPage(viewModel: TmdbViewModel, contentId: Int, contentType: String, o
 
     val movieCredits by viewModel.movieCreditsState.collectAsState()
     val tvCredits by viewModel.tvCreditsState.collectAsState()
+
+    val personDetails by viewModel.personDetailsState.collectAsState()
+    val personCredits by viewModel.personCreditsState.collectAsState()
+    val personImages by viewModel.personImagesState.collectAsState()
 
 
 
@@ -90,7 +98,8 @@ fun DetailsPage(viewModel: TmdbViewModel, contentId: Int, contentType: String, o
                         genres = genresText,
                         tagLine = movieDetails!!.tagline,
                         summary = movieDetails!!.overview,
-                        castList = movieCredits.take(10)
+                        castList = movieCredits.take(10),
+                        onItemClicked = onItemClicked
                     )
                 }
                 else if(contentType == "tv") {
@@ -107,7 +116,20 @@ fun DetailsPage(viewModel: TmdbViewModel, contentId: Int, contentType: String, o
                         genres = genresText,
                         tagLine = tvDetails!!.tagline,
                         summary = tvDetails!!.overview,
-                        castList = tvCredits.take(10)
+                        castList = tvCredits.take(10),
+                        onItemClicked = onItemClicked
+                    )
+                }
+                else if(contentType == "person") {
+                    PersonPageContent(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .verticalScroll(scrollState),
+                        personDetails = personDetails,
+                        personCredits = personCredits,
+                        personImages = personImages,
+                        onItemClicked = onItemClicked
                     )
                 }
             }

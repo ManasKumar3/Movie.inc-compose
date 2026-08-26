@@ -18,6 +18,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.movieinc.api.Movie
+import com.example.movieinc.api.Person
+import com.example.movieinc.api.SearchResult
 import com.example.movieinc.api.TvShow
 
 @Composable
@@ -56,6 +58,20 @@ fun Carousel(title: String, rowItems: List<Any?>, onItemClick: (type: String, id
                     typeString = "tv"
                     id = item.id ?: 0
                 }
+                is SearchResult -> {
+                    url = item.poster_path ?: item.profile_path
+                    name = item.title ?: item.name
+                    typeString = item.media_type.toString()
+                    year = item.first_air_date?.takeIf { it.length >= 4 }?.substring(0, 4) ?: item.release_date?.takeIf { it.length >= 4 }?.substring(0, 4)
+                    id = item.id ?: 0
+                }
+                is Person -> {
+                    url = item.profile_path
+                    name = item.name
+                    year = null
+                    typeString = item.media_type.toString()
+                    id = item.id ?: 0
+                }
                 else -> {
                     url = null
                     name = "Unknown"
@@ -68,11 +84,6 @@ fun Carousel(title: String, rowItems: List<Any?>, onItemClick: (type: String, id
                 modifier = Modifier
                     .width(200.dp),
                 imageModifier = Modifier
-//                    .border(
-//                        width = 2.dp,
-//                        color = Color.White,
-//                        shape = RoundedCornerShape(8.dp)
-//                    )
                     .width(200.dp)
                     .clip(RoundedCornerShape(8.dp)),
                 url = url,

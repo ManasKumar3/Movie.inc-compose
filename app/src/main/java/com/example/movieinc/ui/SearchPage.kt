@@ -1,22 +1,15 @@
 package com.example.movieinc.ui
 
-import android.R
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -35,17 +28,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.movieinc.api.SearchResult
 import com.example.movieinc.api.TmdbViewModel
 
 @Composable
 fun SearchPage(viewModel: TmdbViewModel, onBackButtonClick: () -> Unit, onItemClick: (type: String, id: Int) -> Unit) {
     var searchQuery by remember { mutableStateOf("") }
     val searchResult by viewModel.multiSearchResult.collectAsState()
+    var movieResult = emptyList<SearchResult?>()
+    var tvResult = emptyList<SearchResult?>()
+    var peopleResult = emptyList<SearchResult?>()
+    val scrollState = rememberScrollState()
 
     LaunchedEffect(Unit) {
         viewModel.clearSearch()
@@ -57,7 +54,12 @@ fun SearchPage(viewModel: TmdbViewModel, onBackButtonClick: () -> Unit, onItemCl
                 value = searchQuery,
                 onValueChange = {
                     searchQuery = it
-                    viewModel.fetchMultiSearchResults(it)
+                    if(it.length >= 3) {
+                        viewModel.fetchMultiSearchResults(it)
+                        movieResult = searchResult.filter { it?.media_type == "movie" }
+                        tvResult = searchResult.filter { it?.media_type == "tv" }
+                        peopleResult = searchResult.filter { it?.media_type == "person" }
+                    }
                                 },
                 modifier = Modifier
                     .padding(top = 16.dp)
@@ -103,7 +105,7 @@ fun SearchPage(viewModel: TmdbViewModel, onBackButtonClick: () -> Unit, onItemCl
         },
         containerColor = Color.Black,
     ) { innerPadding ->
-        val isLoading = searchQuery != "" && searchResult.isEmpty()
+        val isLoading = searchQuery.length >= 3 && searchResult.isEmpty()
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -119,38 +121,35 @@ fun SearchPage(viewModel: TmdbViewModel, onBackButtonClick: () -> Unit, onItemCl
                     Column(modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp)
+                        .verticalScroll(scrollState)
                     ) {
                         Text(
                             text = "RESULTS",
                             color = Color.White,
-                            fontSize = 20.sp,
+                            fontSize = 22.sp,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
                         )
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(3),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(16.dp),
-                            modifier = Modifier.fillMaxSize()
-                        ) {
-                            items(searchResult.sortedByDescending { it?.popularity }) { result ->
-                                ItemCard(
-                                    modifier = Modifier
-                                        .fillMaxWidth(),
-                                    imageModifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(180.dp)
-                                        .clip(RoundedCornerShape(8.dp)),
-                                    url = result?.poster_path,
-                                    name = result?.title ?: result?.name,
-                                    year = null,
-                                    onClick = { onItemClick(result?.media_type.toString(),
-                                        result?.id ?: 0
-                                    ) },
-                                    character = null
-                                )
-                            }
+                        if (movieResult.isNotEmpty()) {
+                            Carousel(
+                                title = "Movies",
+                                rowItems = movieResult,
+                                onItemClick = onItemClick
+                            )
+                        }
+                        if (tvResult.isNotEmpty()) {
+                            Carousel(
+                                title = "TV Shows",
+                                rowItems = tvResult,
+                                onItemClick = onItemClick
+                            )
+                        }
+                        if (peopleResult.isNotEmpty()) {
+                            Carousel(
+                                title = "People",
+                                rowItems = peopleResult,
+                                onItemClick = onItemClick
+                            )
                         }
                     }
                 }

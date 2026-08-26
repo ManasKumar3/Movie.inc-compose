@@ -73,4 +73,51 @@ interface TmdbApiService {
         @Query("api_key") apiKey: String = Constants.apiKey,
     ): Response<MultiSearchResponse>
 
+    @GET("trending/all/{time_window}")
+    suspend fun getTrending(
+        @Path("time_window") timeWindow: String = "day",
+        @Query("api_key") apiKey: String,
+        @Query("page") page: Int = 1
+    ): Response<MultiSearchResponse>
+
+    @GET("trending/movie/{time_window}")
+    suspend fun getTrendingMovies(
+        @Path("time_window") timeWindow: String = "day",
+        @Query("api_key") apiKey: String,
+        @Query("page") page: Int = 1
+    ): Response<MovieListResponse>
+
+    @GET("trending/tv/{time_window}")
+    suspend fun getTrendingTvShows(
+        @Path("time_window") timeWindow: String = "day",
+        @Query("api_key") apiKey: String,
+        @Query("page") page: Int = 1
+    ): Response<TvShowsListResponse>
+
+    @GET("trending/person/{time_window}")
+    suspend fun getTrendingPeople(
+        @Path("time_window") timeWindow: String = "day",
+        @Query("api_key") apiKey: String,
+        @Query("page") page: Int = 1
+    ): Response<PersonListResponse>
+
+    @GET("person/{person_id}")
+    suspend fun getPersonDetails(
+        @Path("person_id") personId: Int,
+        @Query("api_key") apiKey: String
+    ): Response<PersonDetailsResponse>
+
+    @GET("person/{person_id}/combined_credits")
+    suspend fun getPersonCredits(
+        @Path("person_id") personId: Int,
+        @Query("api_key") apiKey: String
+    ): Response<PersonCreditsResponse>
+
+
+    @GET("person/{person_id}/images")
+    suspend fun getPersonImages(
+        @Path("person_id") personId: Int,
+        @Query("api_key") apiKey: String
+    ): Response<PersonImagesResponse>
+
 }

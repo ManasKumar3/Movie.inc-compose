@@ -16,7 +16,7 @@ data class SearchResult(
     val overview: String?,
     val popularity: Double?,
     val poster_path: String?,
-    val profile_path: Any?,
+    val profile_path: String?,
     val release_date: String?,
     val title: String?,
     val video: Boolean?,
